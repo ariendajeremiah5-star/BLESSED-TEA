@@ -64,3 +64,12 @@ ADMIN MANAGEMENT UPDATE:
 - Fruit Soda category remains named Fruit Soda. Customers choose Soda based or Water based. Price: 16 oz PHP 35; 22 oz PHP 45. Add-ons remain PHP 10 each.
 - Milk Tea and Fruit Tea: 16 oz PHP 30; 22 oz PHP 40.
 IMPORTANT: This is still a localStorage prototype. These admin actions only affect the same browser profile/device. A shared online database and secure server-side authentication are required before real customer accounts and orders can be managed across devices. The demo PIN is not secure.
+
+LATEST CUSTOMER PRICING / FEES:
+- Fruit Soda is now the exact category name (not Soda Tea), with Soda based or Water based customization.
+- Fruit Soda: 16 oz PHP 35; 22 oz PHP 45.
+- Milk Tea and Fruit Tea: 16 oz PHP 30; 22 oz PHP 40.
+- Small order fee: if drink subtotal is below PHP 100, charge PHP 5 per cup. Subtotal PHP 100 or above has no small-order fee.
+- Delivery estimate: PHP 20 base + PHP 5 per driving kilometer from the shop pin. Customer's map pin is routed using OSRM/OpenStreetMap routing; the customer can also open/share the pin in Google Maps.
+- Rider pay breakdown: gross delivery pay = PHP 20 + distance_km * PHP 5; estimated 2% withholding = gross * 0.02; rider net = gross * 0.98. The 2% withholding is shown as rider payout information and is not added to customer fees.
+- Configure the shop's exact latitude/longitude in Admin > Shop location before distance-based delivery estimates can work. If no shop pin is configured or route lookup fails, the delivery fee remains for shop confirmation.
