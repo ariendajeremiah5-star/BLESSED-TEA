@@ -73,3 +73,11 @@ LATEST CUSTOMER PRICING / FEES:
 - Delivery estimate: PHP 20 base + PHP 5 per driving kilometer from the shop pin. Customer's map pin is routed using OSRM/OpenStreetMap routing; the customer can also open/share the pin in Google Maps.
 - Rider pay breakdown: gross delivery pay = PHP 20 + distance_km * PHP 5; estimated 2% withholding = gross * 0.02; rider net = gross * 0.98. The 2% withholding is shown as rider payout information and is not added to customer fees.
 - Configure the shop's exact latitude/longitude in Admin > Shop location before distance-based delivery estimates can work. If no shop pin is configured or route lookup fails, the delivery fee remains for shop confirmation.
+
+PROMOTIONS / VOUCHERS / CUSTOMER SERVICE:
+- Admin > Promotions / Vouchers: create a global automatic offer or a voucher-code offer. Two supported deals: buy 6 eligible 16 oz drinks and receive one free 16 oz; or buy 5 eligible 22 oz drinks and receive one free 16 oz.
+- The free cup is added using the first eligible flavor already selected in the customer's cart. Free cup has no add-ons.
+- Customer can enter a voucher code in checkout and click Apply / Claim. Active global offers are auto-claimed when the cart reaches the qualifying quantity.
+- Customer Service button is on the login header, login modal and order page. Logged-in customers can send messages and see admin replies. Admin > Customer Service contains conversations and reply controls.
+- Admin > Customers / Users allows editing customer name/mobile and setting a new password. Admins cannot view the customer's existing password.
+- SECURITY / PROTOTYPE WARNING: This package is still localStorage-based and stores passwords in the browser prototype. Do not deploy for real customer credentials or real payment data until replaced with a secure backend, password hashing, authenticated admin roles, and shared database. Admin password reset is only a prototype demonstration and does not securely deliver a reset link.
