@@ -31,3 +31,9 @@ A production version needs:
 
 SAMPLE PRICES:
 The product prices in app.js are placeholders. Update them to the shop's approved prices before launch.
+
+SEPARATE ADMIN PAGE:
+- Open https://YOUR-SITE.onrender.com/admin.html
+- Demo PIN: 2468
+- Admin page reads btOrders and btUsers from browser localStorage.
+- This is a prototype only. It will not show orders placed on other devices until a shared backend/database is implemented.
