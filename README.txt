@@ -55,3 +55,12 @@ PICKUP / DELIVERY / QR / MAP UPDATE:
 - The QR images are cropped from the screenshots supplied by the shop owner. Confirm each QR scans correctly before accepting live payments.
 - Add-on pricing remains PHP 10 per add-on as a provisional setting in app.js; adjust ADDON_PRICE if needed.
 - Menu category label uses Soda Tea for the soda-based drinks.
+
+ADMIN MANAGEMENT UPDATE:
+- Admin Orders tab: approve, reject, mark pending, ready for pickup, out for delivery, and complete orders. Completing an order awards one loyalty stamp only once.
+- Admin Customers tab: view registered customer names, mobile numbers, IDs, order counts and stamps; ban/unban, restrict/unrestrict, and message customers.
+- Admin Products tab: mark menu items available or unavailable. Unavailable products are disabled on the customer menu.
+- Customer account shows messages from the shop, including out-of-stock notices.
+- Fruit Soda category remains named Fruit Soda. Customers choose Soda based or Water based. Price: 16 oz PHP 35; 22 oz PHP 45. Add-ons remain PHP 10 each.
+- Milk Tea and Fruit Tea: 16 oz PHP 30; 22 oz PHP 40.
+IMPORTANT: This is still a localStorage prototype. These admin actions only affect the same browser profile/device. A shared online database and secure server-side authentication are required before real customer accounts and orders can be managed across devices. The demo PIN is not secure.
