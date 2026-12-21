@@ -1,3 +1,37 @@
+// Browser notifications are shown while the Blessed Tea page is open (including a background tab).
+let btCustomerNotificationSince = null;
+let btCustomerNotificationTimer = null;
+let btCustomerNotificationBusy = false;
+const btNotificationSound = new Audio('/notification.wav');
+btNotificationSound.preload = 'auto';
+function playBlessedTeaNotificationSound() { try { btNotificationSound.pause(); btNotificationSound.currentTime = 0; btNotificationSound.volume = 0.85; const p = btNotificationSound.play(); if (p && p.catch) p.catch(() => {}); } catch (e) { console.warn('Notification sound unavailable', e); } }
+function customerBrowserNotice(title, body, tag) {
+ if (!('Notification' in window) || Notification.permission !== 'granted') return;
+ playBlessedTeaNotificationSound();
+ try { new Notification(title, { body, tag: tag || 'blessed-tea', icon: '/blessed-tea-logo.png' }); } catch (e) { console.warn('Browser notification unavailable', e); }
+}
+async function enableCustomerNotifications() {
+ if (!('Notification' in window)) return alert('This browser does not support desktop notifications.');
+ const permission = await Notification.requestPermission();
+ const button = document.querySelector('#customerNotifyBtn');
+ if (permission === 'granted') { if (button) button.textContent = 'Alerts enabled'; startCustomerNotificationPolling(); alert('Blessed Tea browser notifications are enabled. Keep this website open to receive alerts.'); }
+ else if (button) button.textContent = 'Enable alerts';
+}
+function startCustomerNotificationPolling() {
+ if (!BTCloud.user || btCustomerNotificationTimer) return;
+ btCustomerNotificationSince = new Date().toISOString();
+ const poll = async () => {
+  if (btCustomerNotificationBusy || !BTCloud.user) return; btCustomerNotificationBusy = true;
+  try {
+   const rows = await BTCloud.request('/api/customer/notifications?after=' + encodeURIComponent(btCustomerNotificationSince));
+   for (const n of rows) { customerBrowserNotice(n.title, n.body, n.id); if (n.created_at) btCustomerNotificationSince = n.created_at; }
+   if (rows.length) { await BTCloud.refresh(); renderAccount(); if (!document.querySelector('#customerServicePanel')?.classList.contains('hidden')) await renderCustomerService(); }
+  } catch (e) { /* session may have expired; normal page refresh/login handles it */ }
+  finally { btCustomerNotificationBusy = false; }
+ };
+ btCustomerNotificationTimer = setInterval(poll, 12000);
+}
+
 // Blessed Tea shared-backend client. All customer data is read from the authenticated API.
 const BTCloud = {
  user:null, orders:[], promos:[], menu:[],
@@ -30,7 +64,7 @@ async function authenticate(){
  const name=document.querySelector('#authName').value.trim(),phone=document.querySelector('#authPhone').value.trim(),password=document.querySelector('#authPassword').value;
  try{
   const d=await BTCloud.request(authMode==='register'?'/api/auth/register':'/api/auth/login',{method:'POST',body:{name,phone,password}});
-  BTCloud.user=d.user;await BTCloud.refresh();closeAuth();renderAccount();alert('Welcome to Blessed Tea!');
+  BTCloud.user=d.user;await BTCloud.refresh();startCustomerNotificationPolling();closeAuth();renderAccount();alert('Welcome to Blessed Tea!');
  }catch(e){alert(e.message)}
 }
 function renderAccount(){
@@ -96,4 +130,4 @@ async function sendCustomerServiceMessage(){const field=document.querySelector('
 function openAdmin(){location.href='/admin.html'}
 function openCustomerService(){document.querySelector('#customerServicePanel').classList.remove('hidden');renderCustomerService()}
 async function logout(){try{await BTCloud.request('/api/auth/logout',{method:'POST'})}catch{}BTCloud.user=null;BTCloud.orders=[];renderAccount();closeAuth()}
-document.addEventListener('DOMContentLoaded',async()=>{await BTCloud.refresh();renderMenu();renderAccount();});
+document.addEventListener('DOMContentLoaded',async()=>{await BTCloud.refresh();renderMenu();renderAccount();if(BTCloud.user)startCustomerNotificationPolling();const b=document.querySelector('#customerNotifyBtn');if(b&&'Notification' in window&&Notification.permission==='granted')b.textContent='Alerts enabled';});

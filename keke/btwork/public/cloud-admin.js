@@ -1,8 +1,42 @@
+// Admin browser notifications for new orders and customer messages.
+let btAdminNotificationSince = null;
+let btAdminNotificationTimer = null;
+let btAdminNotificationBusy = false;
+const btAdminNotificationSound = new Audio('/notification.wav');
+btAdminNotificationSound.preload = 'auto';
+function playAdminNotificationSound() { try { btAdminNotificationSound.pause(); btAdminNotificationSound.currentTime = 0; btAdminNotificationSound.volume = 0.85; const p = btAdminNotificationSound.play(); if (p && p.catch) p.catch(() => {}); } catch (e) { console.warn('Notification sound unavailable', e); } }
+function adminBrowserNotice(title, body, tag) {
+ if (!('Notification' in window) || Notification.permission !== 'granted') return;
+ playAdminNotificationSound();
+ try { new Notification(title, { body, tag: tag || 'blessed-tea-admin', icon: '/blessed-tea-logo.png' }); } catch (e) { console.warn('Browser notification unavailable', e); }
+}
+async function enableAdminNotifications() {
+ if (!('Notification' in window)) return alert('This browser does not support desktop notifications.');
+ const permission = await Notification.requestPermission();
+ const button = document.querySelector('#adminNotifyBtn');
+ if (permission === 'granted') { if (button) button.textContent = 'Browser alerts enabled'; startAdminNotificationPolling(); alert('Admin browser alerts are enabled. Keep the admin page open to receive alerts.'); }
+ else if (button) button.textContent = 'Enable browser alerts';
+}
+function startAdminNotificationPolling() {
+ if (btAdminNotificationTimer) return;
+ btAdminNotificationSince = new Date().toISOString();
+ const poll = async () => {
+  if (btAdminNotificationBusy || document.querySelector('#dashboard')?.classList.contains('hidden')) return; btAdminNotificationBusy = true;
+  try {
+   const rows = await BTAdmin.request('/api/admin/notifications?after=' + encodeURIComponent(btAdminNotificationSince));
+   for (const n of rows) { adminBrowserNotice(n.title, n.body, n.id); if (n.created_at) btAdminNotificationSince = n.created_at; }
+   if (rows.length) { await loadAdminAll(); if (!document.querySelector('#supportTab')?.classList.contains('hidden')) await renderSupport(); }
+  } catch (e) { /* session may have expired */ }
+  finally { btAdminNotificationBusy = false; }
+ };
+ btAdminNotificationTimer = setInterval(poll, 12000);
+}
+
 const BTAdmin={
  async request(url,options={}){const o={credentials:'same-origin',...options,headers:{...(options.headers||{})}};if(o.body&&typeof o.body!=='string'){o.headers['Content-Type']='application/json';o.body=JSON.stringify(o.body)}const r=await fetch(url,o);let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.error||'Request failed');return d},
  orders:[],users:[],products:[],promos:[],wallet:[],support:[]
 };
-async function login(){try{await BTAdmin.request('/api/admin/login',{method:'POST',body:{phone:document.querySelector('#adminPhone').value.trim(),password:document.querySelector('#adminPassword').value}});showDashboard();await loadAdminAll()}catch(e){alert(e.message)}}
+async function login(){try{await BTAdmin.request('/api/admin/login',{method:'POST',body:{phone:document.querySelector('#adminPhone').value.trim(),password:document.querySelector('#adminPassword').value}});showDashboard();await loadAdminAll();startAdminNotificationPolling()}catch(e){alert(e.message)}}
 async function logout(){try{await BTAdmin.request('/api/admin/logout',{method:'POST'})}catch{}document.querySelector('#dashboard').classList.add('hidden');document.querySelector('#loginView').classList.remove('hidden')}
 async function loadAdminAll(){try{const [summary,orders,users]=await Promise.all([BTAdmin.request('/api/admin/summary'),BTAdmin.request('/api/admin/orders'),BTAdmin.request('/api/admin/users')]);BTAdmin.orders=orders;BTAdmin.users=users;document.querySelector('#totalOrders').textContent=summary.orders.total;document.querySelector('#pendingOrders').textContent=summary.orders.pending;document.querySelector('#completedOrders').textContent=summary.orders.completed;document.querySelector('#customers').textContent=summary.customers;renderOrders()}catch(e){alert(e.message)}}
 function render(){loadAdminAll()}
@@ -30,6 +64,6 @@ async function messageUser(id){const user=BTAdmin.users.find(u=>u.id===id);if(!u
 
 async function loadShopLocation(){try{const s=await BTAdmin.request('/api/shop/location');document.querySelector('#shopLat').value=s?.lat??'';document.querySelector('#shopLng').value=s?.lng??'';document.querySelector('#shopLocationStatus').textContent=s?'Saved shop pin: '+s.lat+', '+s.lng:'No shop location saved yet.'}catch(e){document.querySelector('#shopLocationStatus').textContent=e.message}}
 async function saveShopLocation(){const lat=Number(document.querySelector('#shopLat').value),lng=Number(document.querySelector('#shopLng').value);if(!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180)return alert('Enter valid coordinates.');try{await BTAdmin.request('/api/admin/shop/location',{method:'PUT',body:{lat,lng}});await loadShopLocation();alert('Shop pin saved for all devices.')}catch(e){alert(e.message)}}
-document.addEventListener('DOMContentLoaded',async()=>{try{await BTAdmin.request('/api/admin/me');showDashboard();await loadAdminAll()}catch{}});
+document.addEventListener('DOMContentLoaded',async()=>{try{await BTAdmin.request('/api/admin/me');showDashboard();await loadAdminAll();startAdminNotificationPolling();const b=document.querySelector('#adminNotifyBtn');if(b&&'Notification' in window&&Notification.permission==='granted')b.textContent='Browser alerts enabled'}catch{}});
 
 setInterval(()=>{if(!document.querySelector('#dashboard')?.classList.contains('hidden')){loadAdminAll().catch(()=>{});if(!document.querySelector('#walletTab')?.classList.contains('hidden'))renderWalletRequests().catch(()=>{});if(!document.querySelector('#supportTab')?.classList.contains('hidden'))renderSupport().catch(()=>{});}},20000);
