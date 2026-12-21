@@ -1,9 +1,3 @@
-databases:
-  - name: blessed-tea-db
-    databaseName: blessedtea
-    user: blessedtea
-    plan: basic-256mb
-
 services:
   - type: web
     name: blessed-tea-fullstack
@@ -18,9 +12,7 @@ services:
       sizeGB: 1
     envVars:
       - key: DATABASE_URL
-        fromDatabase:
-          name: blessed-tea-db
-          property: connectionString
+        sync: false
       - key: SESSION_SECRET
         generateValue: true
       - key: ADMIN_PHONE

@@ -4,8 +4,8 @@ This is the full-stack upgrade of the Blessed Tea prototype. It uses Express + P
 
 ## Deploy on Render
 
-### 1. Create a Render PostgreSQL database
-Create a PostgreSQL database in Render. Copy its **Internal Database URL** (recommended when the web service is in the same Render region).
+### 1. Create a Supabase project
+Create a Supabase project and copy its **Session pooler** PostgreSQL connection string. Use the Session pooler because Render web services may connect over IPv4. Paste the full connection string into Render as `DATABASE_URL`. Do not create a Render PostgreSQL database.
 
 ### 2. Create a Render Web Service
 Create a **Web Service**, not a Static Site, connected to your `BLESSED-TEA` GitHub repository. Runtime: Node. Build command: `npm install`. Start command: `npm start`. Health check: `/api/health`.
@@ -14,7 +14,7 @@ You can use the included `render.yaml` Blueprint to provision the web service, d
 
 ### 3. Set environment variables
 Set these in Render → Web Service → Environment:
-- `DATABASE_URL`: Internal URL from your Render PostgreSQL database.
+- `DATABASE_URL`: Supabase **Session pooler** connection string (port 5432), with your real database password inserted.
 - `SESSION_SECRET`: a long random secret (at least 32 characters). Render Blueprint generates one automatically.
 - `ADMIN_PHONE`: the dedicated admin mobile/login ID, e.g. your shop's admin number.
 - `ADMIN_PASSWORD`: a new strong admin password of at least 10 characters.
@@ -77,3 +77,11 @@ A Render Static Site cannot run this backend. Create a Render **Web Service** fr
 
 ## Legacy prototype data
 The earlier Static Site stored accounts, orders, promo records and wallet requests in each browser's localStorage. Those records cannot safely become shared database records automatically, and the old prototype stored passwords in a form that should not be imported. Customers should create new accounts on the full-stack site. Keep the old site temporarily for reference, but do not use it to accept new payments once the new Web Service is live.
+
+## Limited tumbler loyalty promotion
+The customer homepage now displays a LIMITED ITEMS banner at the top of the order section and a seven-design tumbler gallery in the loyalty rewards section. Customers can select a tumbler design; the existing 10-completed-order stamp threshold is still required before redemption. The selected design is passed to the reward endpoint. Actual tumbler stock must be managed manually by the shop; the website currently labels the offer while stocks last but does not decrement physical inventory.
+
+## Supabase connection details
+In Supabase, open your project → Connect → Session pooler → copy the URI. Replace the password placeholder with your Supabase database password. If the password contains reserved URL characters such as `@`, `#`, `?`, `/`, or spaces, URL-encode those characters. In Render → Web Service → Environment, set `DATABASE_URL` to this URI. Keep it secret.
+
+The Node backend uses the PostgreSQL `pg` driver and creates its required application tables when it starts. It connects directly to Supabase Postgres through the session pooler; a Supabase anon key or service-role key is not needed for this server-side database connection.
