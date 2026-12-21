@@ -41,3 +41,17 @@ SEPARATE ADMIN PAGE:
 BRAND LOGO UPDATE:
 - Upload blessed-tea-logo.png to the repository root along with updated index.html and admin.html.
 - Both customer and admin pages display the Blessed Tea logo and use it as the browser favicon.
+
+CUSTOMIZABLE DRINK ORDERS:
+- Customers can choose Tea or Water base, 0%, 50%, or 100% sugar, 16 oz or 22 oz, and Pearl, Nata, Tri-color Nata, and Crystal Balls add-ons.
+- Default pricing in app.js: 16 oz uses listed menu price; 22 oz adds PHP 10; each add-on adds PHP 10. Change SIZE_UPCHARGE and ADDON_PRICE to your actual prices.
+- Order customization details are saved with each order and shown in customer order history and admin orders.
+
+PICKUP / DELIVERY / QR / MAP UPDATE:
+- Pickup prices: Milk Tea, Fruit Tea, Fruit Soda: 16 oz PHP 30; 22 oz PHP 40.
+- Delivery uses the same drink prices; delivery fee is not calculated automatically and must be confirmed by the shop based on the customer's area and map pin.
+- Customers can use their device location or click/drag a pin on the OpenStreetMap map; the order saves coordinates and a Google Maps link.
+- GCash and Maya payment options display the supplied QR images. Cash displays no QR. Online payment is not automatically verified; admin must verify the payment reference/receipt.
+- The QR images are cropped from the screenshots supplied by the shop owner. Confirm each QR scans correctly before accepting live payments.
+- Add-on pricing remains PHP 10 per add-on as a provisional setting in app.js; adjust ADDON_PRICE if needed.
+- Menu category label uses Soda Tea for the soda-based drinks.
