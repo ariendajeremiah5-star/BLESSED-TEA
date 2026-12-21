@@ -37,3 +37,7 @@ SEPARATE ADMIN PAGE:
 - Demo PIN: 2468
 - Admin page reads btOrders and btUsers from browser localStorage.
 - This is a prototype only. It will not show orders placed on other devices until a shared backend/database is implemented.
+
+BRAND LOGO UPDATE:
+- Upload blessed-tea-logo.png to the repository root along with updated index.html and admin.html.
+- Both customer and admin pages display the Blessed Tea logo and use it as the browser favicon.
