@@ -56,10 +56,16 @@ function currentUser(){return BTCloud.user?{id:BTCloud.user.id}:null}
 function users(){return BTCloud.user?[BTCloud.user]:[]}
 function userRecord(){return BTCloud.user}
 function orders(){return BTCloud.orders||[]}
+let btMenuSearchTerm='';
+function filterMenu(value){btMenuSearchTerm=String(value||'').trim().toLowerCase();renderMenu()}
 function renderMenu(){
  const avail={};(BTCloud.menu||[]).forEach(p=>avail[p.name+'|'+p.category]=p.available);
- document.querySelector('#items').innerHTML=products.map((p,i)=>{let available=avail[p[0]+'|'+p[1]]!==false;let soda=p[1]==='Fruit Soda';return `<article class="item"><div class="emoji">${p[2]}</div><div class="eyebrow">${p[1]}</div><h3>${p[0]}</h3><p>Freshly prepared just for you.</p><div class="itembottom"><span class="price">${soda?'16 oz ₱35 · 22 oz ₱45':'16 oz ₱30 · 22 oz ₱40'}</span><button class="add" ${available?'':'disabled'} onclick="add(${i})">${available?'Customize':'Unavailable'}</button></div></article>`}).join('');
+ const filtered=products.map((p,i)=>({p,i})).filter(({p})=>!btMenuSearchTerm||(p[0]+' '+p[1]).toLowerCase().includes(btMenuSearchTerm));
+ const items=document.querySelector('#items');
+ if(!filtered.length){items.innerHTML='<div class="menu-empty">No products found. Try another search.</div>';return}
+ items.innerHTML=filtered.map(({p,i})=>{let available=avail[p[0]+'|'+p[1]]!==false;let soda=p[1]==='Fruit Soda';return `<article class="item"><div class="emoji">${p[2]}</div><div class="eyebrow">${p[1]}</div><h3>${p[0]}</h3><p>Freshly prepared just for you.</p><div class="itembottom"><span class="price">${soda?'16 oz ₱35 · 22 oz ₱45':'16 oz ₱30 · 22 oz ₱40'}</span><button class="add" ${available?'':'disabled'} onclick="add(${i})">${available?'Customize':'Unavailable'}</button></div></article>`}).join('');
 }
+
 async function authenticate(){
  const name=document.querySelector('#authName').value.trim(),phone=document.querySelector('#authPhone').value.trim(),password=document.querySelector('#authPassword').value;
  try{
@@ -67,10 +73,36 @@ async function authenticate(){
   BTCloud.user=d.user;await BTCloud.refresh();startCustomerNotificationPolling();closeAuth();renderAccount();alert('Welcome to Blessed Tea!');
  }catch(e){alert(e.message)}
 }
+async function refreshHeaderWallet(){
+ const summary=document.querySelector('#headerAccountSummary');
+ if(!summary)return;
+ if(!BTCloud.user){summary.classList.remove('visible');return}
+ summary.classList.add('visible');
+ const balanceEl=document.querySelector('#headerWalletBalance'),pointsEl=document.querySelector('#headerRewardPoints');
+ if(balanceEl)balanceEl.textContent=peso(BTCloud.user.walletBalance||0);
+ if(pointsEl)pointsEl.textContent=Number(BTCloud.user.points||0)+' pts';
+ try{
+  const data=await BTCloud.request('/api/customer/wallet');
+  if(BTCloud.user){BTCloud.user.walletBalance=data.balance;BTCloud.user.points=data.points}
+  if(balanceEl)balanceEl.textContent=peso(data.balance);
+  if(pointsEl)pointsEl.textContent=Number(data.points||0)+' pts';
+ }catch(e){/* Keep values from the signed-in profile if wallet refresh is unavailable. */}
+}
+async function openWalletTopup(){
+ if(!BTCloud.user){openAuth();return}
+ activeTab='wallet';
+ document.querySelector('#myAccount').classList.remove('hidden');
+ document.querySelectorAll('#myAccount .tabs button').forEach((b,i)=>b.classList.toggle('active',i===2));
+ await renderWallet();
+ document.querySelector('#myAccount').scrollIntoView({behavior:'smooth',block:'start'});
+}
 function renderAccount(){
- const u=BTCloud.user;document.querySelector('#accountBtn').textContent=u?'Hi, '+u.name.split(' ')[0]:'Log in';
+ const u=BTCloud.user,accountBtn=document.querySelector('#accountBtn');
+ accountBtn.textContent=u?'Hi, '+u.name.split(' ')[0]:'Log in';
+ accountBtn.onclick=u?()=>document.querySelector('#myAccount').scrollIntoView({behavior:'smooth'}):openAuth;
  document.querySelector('#myAccount').classList.toggle('hidden',!u);renderStamps();
- if(u){document.querySelector('#memberName').textContent=u.name;renderAccountTab()}
+ if(u){document.querySelector('#memberName').textContent=u.name;renderAccountTab();refreshHeaderWallet()}
+ else{const summary=document.querySelector('#headerAccountSummary');if(summary)summary.classList.remove('visible')}
 }
 function renderStamps(){let u=BTCloud.user,n=u?Math.min(u.stamps||0,10):0;document.querySelector('#stamps').innerHTML=Array.from({length:10},(_,i)=>`<div class="stamp ${i<n?'filled':''}">${i<n?'✓':'✦'}</div>`).join('');document.querySelector('#stampstatus').textContent=u?`${n} of 10 stamps collected`:'Log in to view your stamps';document.querySelector('#rewardMessage').textContent=u?(n>=10?'Your reward is ready!':'Complete 10 orders to earn a reward.'):'Log in to collect stamps.'}
 function logoutCustomer(){BTCloud.request('/api/auth/logout',{method:'POST'}).finally(()=>{BTCloud.user=null;BTCloud.orders=[];renderAccount()})}
@@ -111,7 +143,7 @@ async function submitOrder(){
 }
 async function renderWallet(){
  const el=document.querySelector('#accountContent');let data;
- try{data=await BTCloud.request('/api/customer/wallet');if(BTCloud.user){BTCloud.user.walletBalance=data.balance;BTCloud.user.points=data.points;BTCloud.user.withdrawalInfo=data.withdrawalInfo}}catch(e){el.innerHTML='<p>'+safeText(e.message)+'</p>';return}
+ try{data=await BTCloud.request('/api/customer/wallet');if(BTCloud.user){BTCloud.user.walletBalance=data.balance;BTCloud.user.points=data.points;BTCloud.user.withdrawalInfo=data.withdrawalInfo}const hb=document.querySelector('#headerWalletBalance'),hp=document.querySelector('#headerRewardPoints');if(hb)hb.textContent=peso(data.balance);if(hp)hp.textContent=Number(data.points||0)+' pts'}catch(e){el.innerHTML='<p>'+safeText(e.message)+'</p>';return}
  const info=data.withdrawalInfo||{},reqs=data.requests||[];
  el.innerHTML=`<div class="wallet-cards"><div class="wallet-card"><small>Available wallet balance</small><h2>${peso(data.balance)}</h2></div><div class="wallet-card"><small>Reward points</small><h2>${data.points} pts</h2><p>1 point = ₱1 purchase value. Points cannot be withdrawn.</p></div></div>
  <div class="wallet-panel"><h3>Top up wallet</h3><div class="grid2"><div class="field"><label>Amount</label><input id="topupAmount" type="number" min="1" max="100000"></div><div class="field"><label>Payment method</label><select id="topupMethod" onchange="updateTopupFee()"><option>GCash</option><option>Maya</option><option>QRPH</option></select></div><div class="field wide"><label>Payment QR</label><div id="walletTopupQrContent"><img src="gcash-qr.png" style="max-width:260px;max-height:300px;object-fit:contain" alt="GCash QR"></div></div><div class="field"><label>Reference ID</label><input id="topupReference"></div><div class="field"><label>Screenshot proof (PNG/JPG/WebP, max 2 MB)</label><input id="topupProof" type="file" accept="image/png,image/jpeg,image/webp"></div></div><p class="notice">QRPH service fee: 2%. Funds are credited only after admin approval.</p><div id="topupFeePreview"></div><button class="btn" onclick="submitTopup()">Submit top-up for approval</button></div>

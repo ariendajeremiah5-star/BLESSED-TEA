@@ -30,10 +30,42 @@
 .order-limited-banner a{font-size:12px;font-weight:800;color:var(--green);text-decoration:underline}
 @media(max-width:760px){.tumbler-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tumbler-option img{height:160px}.tumbler-heading{flex-direction:column}.order-limited-banner{padding:14px}}
 </style>
+
+<style>
+/* Blessed Tea customer quick account bar and menu search */
+.account-summary{display:none;align-items:center;gap:7px;flex-wrap:wrap}
+.account-summary.visible{display:flex}
+.account-chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #dce2d8;color:var(--green);border-radius:24px;padding:8px 11px;font-size:12px;font-weight:800;white-space:nowrap}
+.account-chip strong{font-size:13px}
+.topup-quick{background:var(--green);color:#fff;border:0;border-radius:24px;padding:9px 13px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+.logout-quick{background:#fff;color:#8b433b;border:1px solid #e4c9c5;border-radius:24px;padding:9px 12px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+.menu-tools{display:flex;gap:10px;align-items:center;width:min(420px,100%)}
+.menu-search-wrap{position:relative;flex:1}
+.menu-search-wrap input{padding:13px 42px 13px 15px;border-radius:25px;background:#fff}
+.menu-search-icon{position:absolute;right:15px;top:50%;transform:translateY(-50%);color:#778174;pointer-events:none}
+.menu-empty{grid-column:1/-1;background:#fff;border:1px dashed #cbd5c8;border-radius:16px;padding:25px;text-align:center;color:var(--muted)}
+@media(max-width:900px){.nav{flex-wrap:wrap}.actions{flex-wrap:wrap;justify-content:flex-end}.account-summary{order:3;width:100%;justify-content:flex-end}}
+@media(max-width:560px){.nav{padding:10px 12px;gap:9px}.brand img{width:42px;height:42px}.brand{font-size:21px}.brand small{font-size:8px;letter-spacing:2px}.actions{width:100%;justify-content:flex-start;gap:6px}.actions button{font-size:11px;padding:8px 10px}.account-summary{justify-content:flex-start}.account-chip{font-size:11px;padding:7px 9px}.menu-tools{width:100%}.sectionhead.menu-head{align-items:flex-start;flex-direction:column;gap:13px}}
+</style>
+
 </head><body>
-<header><div class="nav"><div class="brand"><img src="blessed-tea-logo.png" alt="Blessed Tea logo"><span>Blessed Tea<small>sip • smile • be blessed</small></span></div><nav><a href="#menu">Menu</a><a href="#rewards">Rewards</a><a href="#order">Order</a></nav><div class="actions"><button class="support-btn" id="customerNotifyBtn" onclick="enableCustomerNotifications()">Enable alerts</button><button class="support-btn" onclick="openCustomerService()">Customer Service</button><button class="btn secondary" onclick="openAuth()" id="accountBtn">Log in</button><button class="btn" onclick="document.querySelector('#order').scrollIntoView({behavior:'smooth'})">Cart <span id="count">0</span></button></div></div></header>
+<header><div class="nav">
+<div class="brand"><img src="blessed-tea-logo.png" alt="Blessed Tea logo"><span>Blessed Tea<small>sip • smile • be blessed</small></span></div>
+<nav><a href="#menu">Menu</a><a href="#rewards">Rewards</a><a href="#order">Order</a></nav>
+<div class="actions">
+<button class="support-btn" id="customerNotifyBtn" onclick="enableCustomerNotifications()">Enable alerts</button>
+<button class="support-btn" onclick="openCustomerService()">Customer Service</button>
+<button class="btn secondary" onclick="openAuth()" id="accountBtn">Log in</button>
+<button class="btn" onclick="document.querySelector('#order').scrollIntoView({behavior:'smooth'})">Cart <span id="count">0</span></button>
+<div class="account-summary" id="headerAccountSummary">
+<span class="account-chip">Wallet <strong id="headerWalletBalance">₱0.00</strong></span>
+<span class="account-chip">Rewards <strong id="headerRewardPoints">0 pts</strong></span>
+<button class="topup-quick" type="button" onclick="openWalletTopup()">＋ Top up</button>
+<button class="logout-quick" type="button" onclick="logout()">Log out</button>
+</div>
+</div></div></header>
 <main><section class="hero"><div><div class="eyebrow">A little happiness in every cup</div><h1>Good days<br>start with tea.</h1><p>Your favorite milk tea, fruit tea, and fruit soda—freshly made and served with love.</p><a href="#menu"><button class="primary">Explore the menu</button></a></div><div class="cup-art"><div class="cup"></div></div></section>
-<section class="section" id="menu"><div class="sectionhead"><div><div class="eyebrow">Made fresh for you</div><h2>Our menu</h2><div class="muted">Choose your drink and add it to your order.</div></div></div><div class="menu" id="items"></div><p class="notice">Menu prices are starter/sample prices. Please confirm your actual prices before accepting orders.</p></section>
+<section class="section" id="menu"><div class="sectionhead menu-head"><div><div class="eyebrow">Made fresh for you</div><h2>Our menu</h2><div class="muted">Choose your drink and add it to your order.</div></div><div class="menu-tools"><div class="menu-search-wrap"><input id="productSearch" type="search" placeholder="Search milk tea, fruit tea, flavor..." aria-label="Search products" oninput="filterMenu(this.value)"><span class="menu-search-icon">⌕</span></div></div></div><div class="menu" id="items"></div><p class="notice">Menu prices are starter/sample prices. Please confirm your actual prices before accepting orders.</p></section>
 <section class="section" id="rewards"><div class="loyalty"><div><div class="eyebrow" style="color:#d8c58f">Blessed Tea rewards</div><h2>Every 10 orders,<br>a little thank-you.</h2><p>Earn 1 stamp for every completed order. Collect 10 stamps and choose one reward.</p><span class="rewardtag">10 stamps = Free tumbler</span><span class="rewardtag">10 stamps = 1 free milk tea</span><p id="rewardMessage" style="font-size:13px">Log in to see your loyalty stamps.</p></div><div><div class="stamps" id="stamps"></div><p id="stampstatus" style="font-size:13px;margin-bottom:0">0 of 10 stamps collected</p></div></div>
 <div class="tumbler-rewards">
   <div class="tumbler-heading"><div><div class="eyebrow">Limited reward collection</div><h3>Choose your free tumbler</h3><p>Complete 10 orders to unlock one free tumbler. Designs are limited and subject to availability.</p></div><span class="limited-pill">LIMITED ITEMS</span></div>
