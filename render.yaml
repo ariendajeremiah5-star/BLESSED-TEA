@@ -1,0 +1,33 @@
+databases:
+  - name: blessed-tea-db
+    databaseName: blessedtea
+    user: blessedtea
+    plan: basic-256mb
+
+services:
+  - type: web
+    name: blessed-tea-fullstack
+    runtime: node
+    plan: starter
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    disk:
+      name: blessed-tea-payment-proofs
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: blessed-tea-db
+          property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_PHONE
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_NAME
+        value: Blessed Tea Admin
+      - key: UPLOAD_DIR
+        value: /var/data/payment-proofs
