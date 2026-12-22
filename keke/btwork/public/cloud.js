@@ -52,34 +52,6 @@ const BTCloud = {
    window.btCloudUser=this.user;window.btCloudOrders=this.orders;
  }
 };
-
-let activeTargetedPromo=null;
-async function checkTargetedPromotions(){
- if(!BTCloud.user)return;
- try{
-  const promos=await BTCloud.request('/api/customer/promotions');
-  if(!promos.length)return;
-  activeTargetedPromo=promos[0];
-  const overlay=document.querySelector('#targetedPromoOverlay');
-  if(!overlay)return;
-  document.querySelector('#targetedPromoDescription').textContent=activeTargetedPromo.name+' · '+targetedPromoDescription(activeTargetedPromo.type);
-  document.querySelector('#targetedPromoCode').textContent=activeTargetedPromo.code||'';
-  overlay.classList.add('open');
- }catch(e){/* A promotion popup must not block account access. */}
-}
-async function dismissTargetedPromo(){
- const promo=activeTargetedPromo;if(!promo)return;
- try{await BTCloud.request('/api/customer/promotions/'+promo.id+'/seen',{method:'POST'})}catch{}
- activeTargetedPromo=null;
- document.querySelector('#targetedPromoOverlay')?.classList.remove('open');
- // Show the next private voucher, if the customer has more than one.
- setTimeout(checkTargetedPromotions,150);
-}
-async function copyTargetedPromoCode(){
- const code=activeTargetedPromo?.code||'';if(!code)return;
- try{await navigator.clipboard.writeText(code);alert('Voucher code copied.')}catch{alert('Your voucher code is: '+code)}
-}
-
 function currentUser(){return BTCloud.user?{id:BTCloud.user.id}:null}
 function users(){return BTCloud.user?[BTCloud.user]:[]}
 function userRecord(){return BTCloud.user}
@@ -98,7 +70,7 @@ async function authenticate(){
  const name=document.querySelector('#authName').value.trim(),phone=document.querySelector('#authPhone').value.trim(),password=document.querySelector('#authPassword').value;
  try{
   const d=await BTCloud.request(authMode==='register'?'/api/auth/register':'/api/auth/login',{method:'POST',body:{name,phone,password}});
-  BTCloud.user=d.user;await BTCloud.refresh();startCustomerNotificationPolling();closeAuth();renderAccount();checkTargetedPromotions();alert('Welcome to Blessed Tea!');
+  BTCloud.user=d.user;await BTCloud.refresh();startCustomerNotificationPolling();closeAuth();renderAccount();alert('Welcome to Blessed Tea!');
  }catch(e){alert(e.message)}
 }
 async function refreshHeaderWallet(){
@@ -222,4 +194,4 @@ function goToWalletTopup(){
  document.querySelector('#myAccount')?.scrollIntoView({behavior:'smooth'});
 }
 
-document.addEventListener('DOMContentLoaded',async()=>{await BTCloud.refresh();renderMenu();renderAccount();startPromoCarousel();if(BTCloud.user){startCustomerNotificationPolling();checkTargetedPromotions();}const b=document.querySelector('#customerNotifyBtn');if(b&&'Notification' in window&&Notification.permission==='granted')b.textContent='Alerts enabled';});
+document.addEventListener('DOMContentLoaded',async()=>{await BTCloud.refresh();renderMenu();renderAccount();startPromoCarousel();if(BTCloud.user)startCustomerNotificationPolling();const b=document.querySelector('#customerNotifyBtn');if(b&&'Notification' in window&&Notification.permission==='granted')b.textContent='Alerts enabled';});
