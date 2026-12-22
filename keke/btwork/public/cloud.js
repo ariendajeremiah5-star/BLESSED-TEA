@@ -52,6 +52,34 @@ const BTCloud = {
    window.btCloudUser=this.user;window.btCloudOrders=this.orders;
  }
 };
+
+let activeTargetedPromo=null;
+async function checkTargetedPromotions(){
+ if(!BTCloud.user)return;
+ try{
+  const promos=await BTCloud.request('/api/customer/promotions');
+  if(!promos.length)return;
+  activeTargetedPromo=promos[0];
+  const overlay=document.querySelector('#targetedPromoOverlay');
+  if(!overlay)return;
+  document.querySelector('#targetedPromoDescription').textContent=activeTargetedPromo.name+' · '+targetedPromoDescription(activeTargetedPromo.type);
+  document.querySelector('#targetedPromoCode').textContent=activeTargetedPromo.code||'';
+  overlay.classList.add('open');
+ }catch(e){/* A promotion popup must not block account access. */}
+}
+async function dismissTargetedPromo(){
+ const promo=activeTargetedPromo;if(!promo)return;
+ try{await BTCloud.request('/api/customer/promotions/'+promo.id+'/seen',{method:'POST'})}catch{}
+ activeTargetedPromo=null;
+ document.querySelector('#targetedPromoOverlay')?.classList.remove('open');
+ // Show the next private voucher, if the customer has more than one.
+ setTimeout(checkTargetedPromotions,150);
+}
+async function copyTargetedPromoCode(){
+ const code=activeTargetedPromo?.code||'';if(!code)return;
+ try{await navigator.clipboard.writeText(code);alert('Voucher code copied.')}catch{alert('Your voucher code is: '+code)}
+}
+
 function currentUser(){return BTCloud.user?{id:BTCloud.user.id}:null}
 function users(){return BTCloud.user?[BTCloud.user]:[]}
 function userRecord(){return BTCloud.user}
@@ -70,7 +98,7 @@ async function authenticate(){
  const name=document.querySelector('#authName').value.trim(),phone=document.querySelector('#authPhone').value.trim(),password=document.querySelector('#authPassword').value;
  try{
   const d=await BTCloud.request(authMode==='register'?'/api/auth/register':'/api/auth/login',{method:'POST',body:{name,phone,password}});
-  BTCloud.user=d.user;await BTCloud.refresh();startCustomerNotificationPolling();closeAuth();renderAccount();alert('Welcome to Blessed Tea!');
+  BTCloud.user=d.user;await BTCloud.refresh();startCustomerNotificationPolling();closeAuth();renderAccount();checkTargetedPromotions();alert('Welcome to Blessed Tea!');
  }catch(e){alert(e.message)}
 }
 async function refreshHeaderWallet(){
@@ -121,13 +149,11 @@ async function redeem(choice){try{await BTCloud.request('/api/customer/redeem',{
 async function applyPromoCode(){
  const code=(document.querySelector('#promoCode').value||'').trim().toUpperCase();
  try{
-  const promos=await BTCloud.request('/api/promos'+(code?'?code='+encodeURIComponent(code):''));
+  const promos=await BTCloud.request('/api/promos'+(code?'?code='+encodeURIComponent(code):''));const promo=promos.find(p=>code?p.code===code:p.global);
+  if(!promo)return showPromoResult('Invalid or inactive promo code.',false);
   const paid=cart.filter(x=>!x.isPromoFree);if(cart.some(x=>x.isPromoFree))return showPromoResult('A promotional free cup is already in your cart.',false);
-  const count16=paid.filter(x=>x.size==='16').length,count22=paid.filter(x=>x.size==='22').length;
-  const promo=code?promos.find(p=>p.code===code):promos.find(p=>p.global&&((p.type==='buy6get1'&&count16>=6)||(p.type==='buy5get1'&&count22>=5)||(p.type==='b1t1'&&paid.length>=1)));
-  if(!promo)return showPromoResult(code?'Invalid or inactive promo code.':'No active all-customer offer matches your current cart. Add 6 × 16 oz or 5 × 22 oz drinks, or enter a valid voucher code.',false);
-  if(promo.type==='buy6get1'&&count16<6)return showPromoResult('Add 6 qualifying 16 oz drinks.',false);
-  if(promo.type==='buy5get1'&&count22<5)return showPromoResult('Add 5 qualifying 22 oz drinks.',false);
+  if(promo.type==='buy6get1'&&paid.filter(x=>x.size==='16').length<6)return showPromoResult('Add 6 qualifying 16 oz drinks.',false);
+  if(promo.type==='buy5get1'&&paid.filter(x=>x.size==='22').length<5)return showPromoResult('Add 5 qualifying 22 oz drinks.',false);
   if(promo.type==='b1t1'&&paid.length<1)return showPromoResult('Add one paid cup to use Buy 1 Take 1.',false);
   if(['buy6get1','buy5get1','b1t1'].includes(promo.type)){const src=paid[0];cart.push({...src,size:'16',addons:[],price:0,isPromoFree:true});}
   appliedPromo=promo;renderCart();showPromoResult(promo.name+' applied successfully.',true);
@@ -164,4 +190,36 @@ async function sendCustomerServiceMessage(){const field=document.querySelector('
 function openAdmin(){location.href='/admin.html'}
 function openCustomerService(){document.querySelector('#customerServicePanel').classList.remove('hidden');renderCustomerService()}
 async function logout(){try{await BTCloud.request('/api/auth/logout',{method:'POST'})}catch{}BTCloud.user=null;BTCloud.orders=[];renderAccount();closeAuth()}
-document.addEventListener('DOMContentLoaded',async()=>{await BTCloud.refresh();renderMenu();renderAccount();if(BTCloud.user)startCustomerNotificationPolling();const b=document.querySelector('#customerNotifyBtn');if(b&&'Notification' in window&&Notification.permission==='granted')b.textContent='Alerts enabled';});
+
+let blessedTeaPromoIndex=0;
+let blessedTeaPromoTimer=null;
+function showPromoSlide(index){
+ const slides=[...document.querySelectorAll('.promo-slide')],dots=[...document.querySelectorAll('.promo-dot')];
+ if(!slides.length)return;
+ blessedTeaPromoIndex=(index+slides.length)%slides.length;
+ slides.forEach((s,i)=>s.classList.toggle('active',i===blessedTeaPromoIndex));
+ dots.forEach((d,i)=>d.classList.toggle('active',i===blessedTeaPromoIndex));
+}
+function startPromoCarousel(){
+ const viewport=document.querySelector('#promoViewport');
+ if(!viewport||blessedTeaPromoTimer)return;
+ blessedTeaPromoTimer=setInterval(()=>showPromoSlide(blessedTeaPromoIndex+1),6000);
+ viewport.addEventListener('mouseenter',()=>clearInterval(blessedTeaPromoTimer));
+ viewport.addEventListener('mouseleave',()=>{clearInterval(blessedTeaPromoTimer);blessedTeaPromoTimer=setInterval(()=>showPromoSlide(blessedTeaPromoIndex+1),6000)});
+ viewport.addEventListener('focusin',()=>clearInterval(blessedTeaPromoTimer));
+ viewport.addEventListener('focusout',()=>{clearInterval(blessedTeaPromoTimer);blessedTeaPromoTimer=setInterval(()=>showPromoSlide(blessedTeaPromoIndex+1),6000)});
+}
+function goToPromoOrder(){
+ document.querySelector('#order')?.scrollIntoView({behavior:'smooth',block:'start'});
+ setTimeout(()=>document.querySelector('#promoCode')?.focus({preventScroll:true}),500);
+}
+function goToRewards(){
+ document.querySelector('#rewards')?.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function goToWalletTopup(){
+ if(typeof openWalletTopup==='function'){openWalletTopup();return}
+ if(!BTCloud.user){openAuth();return}
+ document.querySelector('#myAccount')?.scrollIntoView({behavior:'smooth'});
+}
+
+document.addEventListener('DOMContentLoaded',async()=>{await BTCloud.refresh();renderMenu();renderAccount();startPromoCarousel();if(BTCloud.user){startCustomerNotificationPolling();checkTargetedPromotions();}const b=document.querySelector('#customerNotifyBtn');if(b&&'Notification' in window&&Notification.permission==='granted')b.textContent='Alerts enabled';});
