@@ -1,7 +1,7 @@
 // Blessed Tea website prototype. Replace sample prices and connect a secure backend before launch.
 const products=[
- ['Classic Original','Milk Tea','🧋',49],['Hongkong Style','Milk Tea','🥛',55],['Strawberry','Milk Tea','🍓',55],['Vanilla','Milk Tea','🍦',55],['Cookies and Cream','Milk Tea','🍪',59],['Okinawa','Milk Tea','🍠',55],
- ['Passion Fruit','Fruit Tea','🥭',49],['Blueberry','Fruit Tea','🫐',49],['Green Apple','Fruit Tea','🍏',49],['Lemon','Fruit Tea','🍋',49],['Passion Fruit','Fruit Soda','🍹',49],['Blueberry','Fruit Soda','🫐',49],['Green Apple','Fruit Soda','🍏',49],['Lemon','Fruit Soda','🍋',49]
+ ['Classic Original','Milk Tea','🧋',49],['Hongkong Style','Milk Tea','🥛',55],['Strawberry','Milk Tea','🍓',55],['Vanilla','Milk Tea','🍦',55],['Cookies and Cream','Milk Tea','🍪',59],['Okinawa','Milk Tea','🍠',55],['Taro','Milk Tea','🟣',30],['Chocolate','Milk Tea','🍫',30],['Matcha','Milk Tea','🍵',30],
+ ['Passion Fruit','Fruit Tea','🥭',49],['Blueberry','Fruit Tea','🫐',49],['Green Apple','Fruit Tea','🍏',49],['Lemon','Fruit Tea','🍋',49],['Lychee','Fruit Tea','🍈',30],['Passion Fruit','Fruit Soda','🍹',49],['Blueberry','Fruit Soda','🫐',49],['Green Apple','Fruit Soda','🍏',49],['Lemon','Fruit Soda','🍋',49],['Lychee','Fruit Soda','🍈',35]
 ];
 const peso=n=>'₱'+Number(n).toFixed(2);let cart=[];let authMode='login';let activeTab='orders';let customizingIndex=null;const ADDON_PRICE=10,SMALL_ORDER_THRESHOLD=100,SMALL_ORDER_FEE_PER_CUP=5;let deliveryMap=null,deliveryMarker=null;let routeDistanceKm=null;let deliveryFeeEstimate=null;let appliedPromo=null;
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};const write=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
