@@ -48,6 +48,45 @@
 @media(max-width:560px){.nav{padding:10px 12px;gap:9px}.brand img{width:42px;height:42px}.brand{font-size:21px}.brand small{font-size:8px;letter-spacing:2px}.actions{width:100%;justify-content:flex-start;gap:6px}.actions button{font-size:11px;padding:8px 10px}.account-summary{justify-content:flex-start}.account-chip{font-size:11px;padding:7px 9px}.menu-tools{width:100%}.sectionhead.menu-head{align-items:flex-start;flex-direction:column;gap:13px}}
 </style>
 
+
+<style id="blessed-tea-promo-carousel-css">
+.promo-carousel{position:relative;max-width:1120px;margin:30px auto 20px;padding:0 22px}
+.promo-track{position:relative;overflow:hidden;border-radius:28px;min-height:330px;background:#e7ebdf}
+.promo-slide{display:none;min-height:330px;padding:44px clamp(24px,6vw,76px);align-items:center;justify-content:space-between;gap:24px;cursor:pointer;position:relative;isolation:isolate}
+.promo-slide.active{display:flex;animation:promoFade .45s ease}
+.promo-slide:focus-visible{outline:4px solid #78906e;outline-offset:-5px}
+.promo-copy{max-width:650px;position:relative;z-index:2}
+.promo-kicker{font-size:11px;letter-spacing:2.5px;text-transform:uppercase;font-weight:800;color:#58694f;margin-bottom:12px}
+.promo-slide h2{font:clamp(34px,5vw,58px)/1.02 Georgia,serif;color:#20251f;margin:0 0 13px}
+.promo-slide p{font-size:15px;line-height:1.6;color:#4f584c;max-width:560px;margin:0 0 22px}
+.promo-cta{display:inline-flex;align-items:center;justify-content:center;background:#294638;color:white;border:0;border-radius:24px;padding:12px 20px;font-weight:800;font-size:13px}
+.promo-art{flex:none;width:clamp(110px,20vw,220px);height:clamp(110px,20vw,220px);display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.48);font-size:clamp(70px,12vw,120px);box-shadow:0 18px 45px rgba(49,61,43,.08)}
+.promo-slide.bundle16{background:linear-gradient(112deg,#e3ebdf,#f4ecd9)}
+.promo-slide.bundle22{background:linear-gradient(112deg,#f2e6d9,#e8eee2)}
+.promo-slide.stamps{background:linear-gradient(112deg,#e5e9dd,#efe4cf)}
+.promo-slide.walletpoints{background:linear-gradient(112deg,#dfece5,#e9e3d2)}
+.promo-slide.welcome{background:linear-gradient(110deg,#e2e9df,#f1ead9)}
+.promo-controls{position:absolute;left:0;right:0;bottom:14px;display:flex;align-items:center;justify-content:center;gap:9px;z-index:5;pointer-events:none}
+.promo-dot,.promo-arrow{pointer-events:auto;border:1px solid rgba(41,70,56,.22);background:rgba(255,255,255,.88);color:#294638;cursor:pointer}
+.promo-dot{width:9px;height:9px;border-radius:20px;padding:0}
+.promo-dot[aria-current="true"]{width:25px;background:#294638}
+.promo-arrow{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;font-size:20px;display:grid;place-items:center}
+.promo-prev{left:12px}.promo-next{right:12px}
+.promo-note{font-size:11px!important;margin-top:10px!important;margin-bottom:0!important;opacity:.85}
+@keyframes promoFade{from{opacity:.55;transform:translateX(8px)}to{opacity:1;transform:translateX(0)}}
+@media(max-width:650px){
+ .promo-carousel{padding:0 14px;margin:18px auto}
+ .promo-track,.promo-slide{min-height:285px}
+ .promo-slide{padding:30px 24px 48px}
+ .promo-slide h2{font-size:35px}
+ .promo-slide p{font-size:13px;max-width:95%}
+ .promo-art{width:88px;height:88px;font-size:48px;align-self:flex-start;margin-top:8px}
+ .promo-arrow{width:32px;height:32px}
+ .promo-prev{left:7px}.promo-next{right:7px}
+}
+@media(prefers-reduced-motion:reduce){.promo-slide.active{animation:none}}
+</style>
+
 </head><body>
 <header><div class="nav">
 <div class="brand"><img src="blessed-tea-logo.png" alt="Blessed Tea logo"><span>Blessed Tea<small>sip • smile • be blessed</small></span></div>
@@ -64,7 +103,70 @@
 <button class="logout-quick" type="button" onclick="logout()">Log out</button>
 </div>
 </div></div></header>
-<main><section class="hero"><div><div class="eyebrow">A little happiness in every cup</div><h1>Good days<br>start with tea.</h1><p>Your favorite milk tea, fruit tea, and fruit soda—freshly made and served with love.</p><a href="#menu"><button class="primary">Explore the menu</button></a></div><div class="cup-art"><div class="cup"></div></div></section>
+<main>
+<section class="promo-carousel" aria-label="Blessed Tea promotions">
+  <div class="promo-track" id="promoTrack">
+    <a class="promo-slide welcome active" href="#menu" data-promo-slide="0" aria-label="Explore the Blessed Tea menu">
+      <div class="promo-copy">
+        <div class="promo-kicker">A little happiness in every cup</div>
+        <h2>Good days<br>start with tea.</h2>
+        <p>Your favorite milk tea, fruit tea, and fruit soda—freshly made and served with love.</p>
+        <span class="promo-cta">Explore the menu</span>
+      </div>
+      <div class="promo-art" aria-hidden="true">🧋</div>
+    </a>
+    <a class="promo-slide bundle16" href="#order" data-promo-slide="1" aria-label="Buy six 16 ounce drinks and get one free 16 ounce cup">
+      <div class="promo-copy">
+        <div class="promo-kicker">Share more, save more</div>
+        <h2>Buy 6 × 16 oz<br>get 1 FREE!</h2>
+        <p>Buy six 16 oz drinks and enjoy one free 16 oz cup. Add your drinks to the order and enter a voucher code—or leave it blank to claim an active all-customer offer.</p>
+        <span class="promo-cta">Claim this offer</span>
+        <p class="promo-note">Offer eligibility is checked when your order is submitted.</p>
+      </div>
+      <div class="promo-art" aria-hidden="true">🥤</div>
+    </a>
+    <a class="promo-slide bundle22" href="#order" data-promo-slide="2" aria-label="Buy five 22 ounce drinks and get one free 16 ounce cup">
+      <div class="promo-copy">
+        <div class="promo-kicker">A bigger tea-time treat</div>
+        <h2>Buy 5 × 22 oz<br>get 1 FREE 16 oz!</h2>
+        <p>Choose five 22 oz drinks and receive one free 16 oz cup. Enter your voucher code at checkout, or leave it blank to claim an active all-customer offer.</p>
+        <span class="promo-cta">Order now</span>
+        <p class="promo-note">Offer eligibility is checked when your order is submitted.</p>
+      </div>
+      <div class="promo-art" aria-hidden="true">🧋✨</div>
+    </a>
+    <a class="promo-slide stamps" href="#rewards" data-promo-slide="3" aria-label="Collect ten stamps and choose a free drink or limited tumbler">
+      <div class="promo-copy">
+        <div class="promo-kicker">Blessed Tea rewards · Limited-time offer</div>
+        <h2>10 stamps.<br>Your choice of reward.</h2>
+        <p>Collect 10 stamps and choose a free drink or a limited-edition tumbler while supplies last.</p>
+        <span class="promo-cta">View rewards</span>
+        <p class="promo-note">Reward choices depend on availability and the shop's current rewards terms.</p>
+      </div>
+      <div class="promo-art" aria-hidden="true">🎁</div>
+    </a>
+    <a class="promo-slide walletpoints" href="#myAccount" data-promo-slide="4" aria-label="Top up your wallet and earn one point per paid cup when you pay with wallet balance" onclick="if(typeof openWalletTopup==='function'){openWalletTopup();}">
+      <div class="promo-copy">
+        <div class="promo-kicker">Blessed Tea wallet rewards</div>
+        <h2>Top up.<br>Pay with wallet. Earn points.</h2>
+        <p>Pay for your order using your Wallet Balance and earn 1 point for every paid cup. Each point is worth ₱1 in rewards value.</p>
+        <span class="promo-cta">Top up your wallet</span>
+        <p class="promo-note">Points are credited after your wallet-paid order is marked Completed. Free promotional cups do not earn points.</p>
+      </div>
+      <div class="promo-art" aria-hidden="true">💚</div>
+    </a>
+  </div>
+  <button class="promo-arrow promo-prev" type="button" aria-label="Previous promotion" onclick="changePromoSlide(-1)">‹</button>
+  <button class="promo-arrow promo-next" type="button" aria-label="Next promotion" onclick="changePromoSlide(1)">›</button>
+  <div class="promo-controls" id="promoDots" aria-label="Choose promotion">
+    <button class="promo-dot" type="button" aria-label="Show promotion 1" aria-current="true" onclick="showPromoSlide(0)"></button>
+    <button class="promo-dot" type="button" aria-label="Show promotion 2" aria-current="false" onclick="showPromoSlide(1)"></button>
+    <button class="promo-dot" type="button" aria-label="Show promotion 3" aria-current="false" onclick="showPromoSlide(2)"></button>
+    <button class="promo-dot" type="button" aria-label="Show promotion 4" aria-current="false" onclick="showPromoSlide(3)"></button>
+    <button class="promo-dot" type="button" aria-label="Show promotion 5" aria-current="false" onclick="showPromoSlide(4)"></button>
+  </div>
+</section>
+
 <section class="section" id="menu"><div class="sectionhead menu-head"><div><div class="eyebrow">Made fresh for you</div><h2>Our menu</h2><div class="muted">Choose your drink and add it to your order.</div></div><div class="menu-tools"><div class="menu-search-wrap"><input id="productSearch" type="search" placeholder="Search milk tea, fruit tea, flavor..." aria-label="Search products" oninput="filterMenu(this.value)"><span class="menu-search-icon">⌕</span></div></div></div><div class="menu" id="items"></div><p class="notice">Menu prices are starter/sample prices. Please confirm your actual prices before accepting orders.</p></section>
 <section class="section" id="rewards"><div class="loyalty"><div><div class="eyebrow" style="color:#d8c58f">Blessed Tea rewards</div><h2>Every 10 orders,<br>a little thank-you.</h2><p>Earn 1 stamp for every completed order. Collect 10 stamps and choose one reward.</p><span class="rewardtag">10 stamps = Free tumbler</span><span class="rewardtag">10 stamps = 1 free milk tea</span><p id="rewardMessage" style="font-size:13px">Log in to see your loyalty stamps.</p></div><div><div class="stamps" id="stamps"></div><p id="stampstatus" style="font-size:13px;margin-bottom:0">0 of 10 stamps collected</p></div></div>
 <div class="tumbler-rewards">
@@ -114,4 +216,45 @@
 <div class="customize-actions"><button class="btn secondary" onclick="closeCustomize()">Cancel</button><button class="primary" onclick="addCustomized()">Add to cart</button></div>
 <p class="notice">Pricing setup: 16 oz base price, 22 oz adds ₱10, each add-on adds ₱10. You can change these prices in app.js.</p>
 </div></div>
+
+<script id="blessed-tea-promo-carousel-js">
+(function(){
+  let currentPromoSlide = 0;
+  let promoTimer = null;
+  const slides = () => Array.from(document.querySelectorAll('[data-promo-slide]'));
+  const dots = () => Array.from(document.querySelectorAll('#promoDots .promo-dot'));
+  function renderPromoSlide(index){
+    const all = slides();
+    if(!all.length) return;
+    currentPromoSlide = (index + all.length) % all.length;
+    all.forEach((slide,i)=>{
+      slide.classList.toggle('active', i===currentPromoSlide);
+      slide.setAttribute('aria-hidden', i===currentPromoSlide ? 'false' : 'true');
+      slide.tabIndex = i===currentPromoSlide ? 0 : -1;
+    });
+    dots().forEach((dot,i)=>dot.setAttribute('aria-current', i===currentPromoSlide ? 'true' : 'false'));
+  }
+  window.showPromoSlide = function(index){renderPromoSlide(index);restartPromoTimer();};
+  window.changePromoSlide = function(direction){renderPromoSlide(currentPromoSlide + direction);restartPromoTimer();};
+  function restartPromoTimer(){
+    if(promoTimer) clearInterval(promoTimer);
+    promoTimer = setInterval(()=>renderPromoSlide(currentPromoSlide+1),3000);
+  }
+  document.addEventListener('DOMContentLoaded',()=>{
+    const track=document.getElementById('promoTrack');
+    if(!track) return;
+    renderPromoSlide(0);
+    restartPromoTimer();
+    track.addEventListener('mouseenter',()=>{if(promoTimer)clearInterval(promoTimer);});
+    track.addEventListener('mouseleave',restartPromoTimer);
+    track.addEventListener('focusin',()=>{if(promoTimer)clearInterval(promoTimer);});
+    track.addEventListener('focusout',restartPromoTimer);
+    document.addEventListener('visibilitychange',()=>{
+      if(document.hidden){if(promoTimer)clearInterval(promoTimer);}
+      else restartPromoTimer();
+    });
+  });
+})();
+</script>
+
 </body></html>

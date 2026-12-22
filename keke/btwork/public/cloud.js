@@ -121,11 +121,13 @@ async function redeem(choice){try{await BTCloud.request('/api/customer/redeem',{
 async function applyPromoCode(){
  const code=(document.querySelector('#promoCode').value||'').trim().toUpperCase();
  try{
-  const promos=await BTCloud.request('/api/promos'+(code?'?code='+encodeURIComponent(code):''));const promo=promos.find(p=>code?p.code===code:p.global);
-  if(!promo)return showPromoResult('Invalid or inactive promo code.',false);
+  const promos=await BTCloud.request('/api/promos'+(code?'?code='+encodeURIComponent(code):''));
   const paid=cart.filter(x=>!x.isPromoFree);if(cart.some(x=>x.isPromoFree))return showPromoResult('A promotional free cup is already in your cart.',false);
-  if(promo.type==='buy6get1'&&paid.filter(x=>x.size==='16').length<6)return showPromoResult('Add 6 qualifying 16 oz drinks.',false);
-  if(promo.type==='buy5get1'&&paid.filter(x=>x.size==='22').length<5)return showPromoResult('Add 5 qualifying 22 oz drinks.',false);
+  const count16=paid.filter(x=>x.size==='16').length,count22=paid.filter(x=>x.size==='22').length;
+  const promo=code?promos.find(p=>p.code===code):promos.find(p=>p.global&&((p.type==='buy6get1'&&count16>=6)||(p.type==='buy5get1'&&count22>=5)||(p.type==='b1t1'&&paid.length>=1)));
+  if(!promo)return showPromoResult(code?'Invalid or inactive promo code.':'No active all-customer offer matches your current cart. Add 6 × 16 oz or 5 × 22 oz drinks, or enter a valid voucher code.',false);
+  if(promo.type==='buy6get1'&&count16<6)return showPromoResult('Add 6 qualifying 16 oz drinks.',false);
+  if(promo.type==='buy5get1'&&count22<5)return showPromoResult('Add 5 qualifying 22 oz drinks.',false);
   if(promo.type==='b1t1'&&paid.length<1)return showPromoResult('Add one paid cup to use Buy 1 Take 1.',false);
   if(['buy6get1','buy5get1','b1t1'].includes(promo.type)){const src=paid[0];cart.push({...src,size:'16',addons:[],price:0,isPromoFree:true});}
   appliedPromo=promo;renderCart();showPromoResult(promo.name+' applied successfully.',true);
