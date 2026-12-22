@@ -18,7 +18,7 @@
 .promo-slide:focus-visible,.promo-dot:focus-visible{outline:3px solid #344b3b;outline-offset:3px}
 .promo-slide.promo-deal{background:linear-gradient(110deg,#e4eadf,#f3e8d4)}
 .promo-slide.promo-stamps{background:linear-gradient(110deg,#344b3b,#62745d);color:#fff}
-.promo-slide.promo-wallet{background:linear-gradient(110deg,#f1e4c8,#e4eadf)}
+.promo-slide.promo-wallet{background:linear-gradient(110deg,#f1e4c8,#e4eadf)}.promo-slide.promo-free-delivery{background:linear-gradient(110deg,#dcebe2,#f4e8d5)}
 .promo-copy{max-width:760px}
 .promo-kicker{font-size:10px;font-weight:900;letter-spacing:2.5px;text-transform:uppercase;opacity:.78}
 .promo-slide h2{font:clamp(25px,3.4vw,39px)/1.05 Georgia;margin:9px 0}
@@ -26,7 +26,7 @@
 .promo-cta{display:inline-flex;background:#344b3b;color:#fff;border-radius:25px;padding:10px 16px;font-size:12px;font-weight:800}
 .promo-stamps .promo-cta{background:#f0dba7;color:#344b3b}
 .promo-mark{font-size:clamp(48px,8vw,82px);flex:0 0 auto;filter:drop-shadow(0 8px 12px #0002)}
-.promo-controls{display:flex;justify-content:center;align-items:center;gap:8px;margin:12px 0 0}
+.promo-controls{display:flex;justify-content:center;align-items:center;gap:8px;margin:12px 0 0}.promo-arrow{border:1px solid #cbd5c8;background:#fff;color:#344b3b;border-radius:50%;width:34px;height:34px;font-size:19px;line-height:1;cursor:pointer}.promo-arrow:hover{background:#e2e9df}.quantity-stepper{display:flex;align-items:center;gap:8px}.quantity-stepper input{max-width:76px!important;text-align:center}.quantity-stepper button{width:38px;height:38px;border:1px solid #cbd5c8;border-radius:50%;background:#fff;color:#344b3b;font-size:22px;font-weight:700;cursor:pointer}.quantity-stepper button:hover{background:#e2e9df}
 .promo-dot{width:9px;height:9px;padding:0;border:0;border-radius:50%;background:#c8cec3;cursor:pointer}
 .promo-dot.active{width:25px;border-radius:10px;background:#344b3b}
 @keyframes promoFade{from{opacity:.45;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
@@ -109,6 +109,15 @@
    </span>
    <span class="promo-mark" aria-hidden="true">🎁</span>
   </button>
+  <button class="promo-slide promo-free-delivery" type="button" onclick="goToPromoOrder()" aria-label="Free delivery for first time order">
+   <span class="promo-copy">
+    <span class="promo-kicker">A welcome treat from Blessed Tea</span>
+    <h2>FREE DELIVERY FOR FIRST TIME ORDER</h2>
+    <p>First order with at least ₱100 in drinks? Enjoy free delivery automatically when you choose delivery.</p>
+    <span class="promo-cta">Order now →</span>
+   </span>
+   <span class="promo-mark" aria-hidden="true">🚚</span>
+  </button>
   <button class="promo-slide promo-wallet" type="button" onclick="goToWalletTopup()" aria-label="Top up your wallet and earn points">
    <span class="promo-copy">
     <span class="promo-kicker">Top up. Sip. Earn.</span>
@@ -120,9 +129,12 @@
   </button>
  </div>
  <div class="promo-controls" id="promoControls" aria-label="Choose promotion banner">
+  <button class="promo-arrow" type="button" aria-label="Previous banner" onclick="showPromoSlide(blessedTeaPromoIndex-1)">‹</button>
   <button class="promo-dot active" type="button" aria-label="Show drink deals" onclick="showPromoSlide(0)"></button>
   <button class="promo-dot" type="button" aria-label="Show stamp rewards" onclick="showPromoSlide(1)"></button>
-  <button class="promo-dot" type="button" aria-label="Show wallet points" onclick="showPromoSlide(2)"></button>
+  <button class="promo-dot" type="button" aria-label="Show free delivery offer" onclick="showPromoSlide(2)"></button>
+  <button class="promo-dot" type="button" aria-label="Show wallet points" onclick="showPromoSlide(3)"></button>
+  <button class="promo-arrow" type="button" aria-label="Next banner" onclick="showPromoSlide(blessedTeaPromoIndex+1)">›</button>
  </div>
 </section>
 
@@ -171,7 +183,7 @@
 <label><span><input type="checkbox" name="addon" value="Tri-color Nata"> Tri-color Nata</span><b>+₱10</b></label>
 <label><span><input type="checkbox" name="addon" value="Crystal Balls"> Crystal Balls</span><b>+₱10</b></label>
 </div></div>
-<div class="choice-group"><strong>Quantity</strong><div class="field"><input id="customQuantity" type="number" min="1" max="50" value="1" oninput="updateCustomPrice()" style="max-width:130px"></div></div><div class="total"><span>Drink total</span><span id="customPrice">₱0.00</span></div>
+<div class="choice-group"><strong>Quantity</strong><div class="quantity-stepper"><button type="button" aria-label="Decrease quantity" onclick="changeCustomQuantity(-1)">−</button><input id="customQuantity" type="number" min="1" max="50" value="1" oninput="updateCustomPrice()"><button type="button" aria-label="Increase quantity" onclick="changeCustomQuantity(1)">+</button></div></div><div class="total"><span>Drink total</span><span id="customPrice">₱0.00</span></div>
 <div class="customize-actions"><button class="btn secondary" onclick="closeCustomize()">Cancel</button><button class="primary" onclick="addCustomized()">Add to cart</button></div>
 <p class="notice">Pricing setup: 16 oz base price, 22 oz adds ₱10, each add-on adds ₱10. You can change these prices in app.js.</p>
 </div></div>
