@@ -63,7 +63,7 @@ function renderMenu(){
  const filtered=products.map((p,i)=>({p,i})).filter(({p})=>!btMenuSearchTerm||(p[0]+' '+p[1]).toLowerCase().includes(btMenuSearchTerm));
  const items=document.querySelector('#items');
  if(!filtered.length){items.innerHTML='<div class="menu-empty">No products found. Try another search.</div>';return}
- items.innerHTML=filtered.map(({p,i})=>{let available=avail[p[0]+'|'+p[1]]!==false;let soda=p[1]==='Fruit Soda';return `<article class="item"><div class="emoji">${p[2]}</div><div class="eyebrow">${p[1]}</div><h3>${p[0]}</h3><p>Freshly prepared just for you.</p><div class="itembottom"><span class="price">${soda?'16 oz ₱35 · 22 oz ₱45':'16 oz ₱30 · 22 oz ₱40'}</span><button class="add" ${available?'':'disabled'} onclick="add(${i})">${available?'Customize':'Unavailable'}</button></div></article>`}).join('');
+ items.innerHTML=filtered.map(({p,i})=>{let available=avail[p[0]+'|'+p[1]]!==false;let soda=p[1]==='Fruit Soda';let priceLabel=p[0]==='Pure Matcha'?'16 oz ₱35 · 22 oz ₱45':(soda?'16 oz ₱35 · 22 oz ₱40':'16 oz ₱30 · 22 oz ₱40');return `<article class="item"><div class="emoji">${p[2]}</div><div class="eyebrow">${p[1]}</div><h3>${p[0]}</h3><p>Freshly prepared just for you.</p><div class="itembottom"><span class="price">${priceLabel}</span><button class="add" ${available?'':'disabled'} onclick="add(${i})">${available?'Customize':'Unavailable'}</button></div></article>`}).join('');
 }
 
 async function authenticate(){
